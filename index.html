@@ -3,8 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>A bouquet in the code</title>
-<meta name="claude:search" content="An interactive digital-rain love note: green code falls down the screen, then collects into a glowing bouquet of roses, tulips and daisies beside a steaming mug of hot chocolate, all drawn in glyphs. The viewer picks a pill to begin, then touches the flowers to scatter and re-form them. Resembles hacker-movie code rain turned into a romantic gift card.">
+<title>For Ran</title>
+<meta name="description" content="Something bloomed in the code for you.">
+<meta property="og:title" content="For Ran">
+<meta property="og:description" content="Something bloomed in the code for you.">
+<meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <style>
@@ -39,13 +42,6 @@ button:focus-visible,input:focus-visible{outline:2px solid #b8ffd0;outline-offse
 .tools{position:fixed;top:10px;right:10px;display:flex;gap:8px;z-index:5;flex-wrap:wrap;justify-content:end}
 .tool{background:#020a04cc;color:#9dffbf;border:1px solid #1d6b36;border-radius:10px;padding:6px 14px;font-size:14px}
 .tool:hover{border-color:#3dff7a}
-.maker{position:fixed;inset:auto 12px 12px 12px;margin:auto;max-width:420px;z-index:6;background:#03140acc;backdrop-filter:blur(6px);border:1px solid #1d6b36;border-radius:14px;padding:18px;color:#c9ffdb;box-shadow:0 0 40px #00ff6633}
-.maker label{display:block;font-size:14px;margin-bottom:6px}
-.maker .row{display:flex;gap:8px}
-.maker input{flex:1;font:16px "Share Tech Mono",monospace;background:#010703;color:#e8fff0;border:1px solid #2a8a4a;border-radius:10px;padding:10px 12px;min-height:44px}
-.maker .go{background:#3dff7a;color:#02140a;border:0;border-radius:10px;padding:0 16px;font-weight:bold}
-.maker .note{font-size:13px;color:#8fd9a8;margin:10px 0 0}
-.maker .x{position:absolute;top:6px;right:8px;background:none;border:0;color:#8fd9a8;font-size:20px;min-width:44px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){.cursor::after{animation:none}.pill:hover{transform:none}}
 </style>
@@ -59,7 +55,6 @@ button:focus-visible,input:focus-visible{outline:2px solid #b8ffd0;outline-offse
 <div class="tools">
   <button id="snd" class="tool" hidden>sound on</button>
   <button id="again" class="tool" hidden>replay</button>
-  <button id="make" class="tool" hidden>add her name</button>
 </div>
 
 <section id="intro" class="layer">
@@ -79,16 +74,6 @@ button:focus-visible,input:focus-visible{outline:2px solid #b8ffd0;outline-offse
     <p class="hint" id="hint">touch the flowers</p>
   </div>
 </section>
-
-<div id="maker" class="maker" hidden>
-  <button class="x" id="close" aria-label="Close">&times;</button>
-  <label for="who">Her name (it appears in the message)</label>
-  <div class="row">
-    <input id="who" maxlength="24" placeholder="e.g. Sara" autocomplete="off">
-    <button class="go" id="set">Set</button>
-  </div>
-  <p class="note" id="note">Her name is saved after a # in this page's link. Then on claude.ai use Share &rarr; Copy link, and the name travels with it.</p>
-</div>
 
 <script>
 {
@@ -480,7 +465,7 @@ function frame(now) {
 const setPtr = e => { ptr.x = e.clientX; ptr.y = e.clientY; };
 addEventListener('pointermove', setPtr);
 addEventListener('pointerdown', e => {
-  if (phase === 'intro' || e.target.closest('button,input,.maker')) return;
+  if (phase === 'intro' || e.target.closest('button')) return;
   setPtr(e); burst(e.clientX, e.clientY);
   chime(NOTES[Math.random() * NOTES.length | 0], 0, .1);
 });
@@ -496,23 +481,8 @@ $('snd').addEventListener('click', () => {
   $('snd').textContent = soundOn ? 'sound on' : 'sound off';
 });
 
-/* name maker: only shown to the sender (no name in the link yet) */
-$('make').hidden = !!nm;
-$('make').addEventListener('click', () => { $('maker').hidden = false; $('who').focus(); });
-$('close').addEventListener('click', () => { $('maker').hidden = true; });
-function setName() {
-  const v = $('who').value.trim().replace(/\s+/g, '-').replace(/[^\p{L}\p{N}'-]/gu, '').slice(0, 24);
-  if (!v) { $('note').textContent = 'Type a name first.'; return; }
-  location.hash = v;
-}
-$('set').addEventListener('click', setName);
-$('who').addEventListener('keydown', e => { if (e.key === 'Enter') setName(); });
 addEventListener('hashchange', () => {
   nm = readName() || 'Ran';
-  if (nm) {
-    $('note').textContent = `Done. Now use Share → Copy link on claude.ai and send it to ${nm}.`;
-    setTimeout(() => { $('maker').hidden = true; $('make').hidden = true; }, 2600);
-  }
   if (phase === 'intro') intro();
   else if (phase === 'done') { $('ttl').textContent = nm ? `For ${nm}` : 'For you'; }
 });
@@ -528,6 +498,5 @@ requestAnimationFrame(frame);
 intro();
 }
 </script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
